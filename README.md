@@ -113,7 +113,7 @@ endmodule
 
 # Moore 1011
 
-```v
+```verilog
 module moore_1011 (
     input clk,
     input rst,
