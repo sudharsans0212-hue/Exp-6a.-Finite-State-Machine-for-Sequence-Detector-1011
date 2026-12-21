@@ -113,7 +113,7 @@ endmodule
 
 # Moore 1011
 
-```verilog
+```v
 module moore_1011 (
     input   clk,rst,xin,
     output reg  zout
