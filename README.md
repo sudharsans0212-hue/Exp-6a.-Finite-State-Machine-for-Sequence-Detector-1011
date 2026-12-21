@@ -115,89 +115,79 @@ endmodule
 
 ```v
 module moore_1011 (
-    input   clk,rst,xin,
-    output reg  zout
+    input clk,
+    input rst,
+    input xin,
+    output reg zout
 );
-parameter [2:0]
-s0= 3'b000,
-s1= 3'b001,
-s2= 3'b010,
-s3= 3'b011,
-s4= 3'b100;
-reg [2:0] ps,ns;
-always @( posedge clk) 
-begin
-if (rst)
-ps<=s0;
-else
-ps<=ns;
-end
 
-always @ (xin or ps)
-begin 
-case (ps)
-s0 :
-if (xin)
-begin
-ns=s1;
-zout=0;
-end
-else
-begin  
-ns=s0;
-zout=0;
-end
+    parameter [2:0] s0 = 3'b000,
+                    s1 = 3'b001,
+                    s2 = 3'b010,
+                    s3 = 3'b011,
+                    s4 = 3'b100;
 
-s1 :
-if (xin)
-begin
-ns=s1;
-zout=0;
-end
-else
-begin  
-ns=s2;
-zout=0;
-end
+    reg [2:0] ps, ns;
 
-s2 :
-if (xin)
-begin
-ns=s3;
-zout=0;
-end
-else
-begin  
-ns=s0;
-zout=0;
-end
+    // State register (Sequential logic)
+    always @(posedge clk) begin
+        if (rst)
+            ps <= s0;
+        else
+            ps <= ns;
+    end
 
-s3 :
-if (xin)
-begin
-ns=s4;
-zout=0;
-end
-else
-begin  
-ns=s2;
-zout=0;
-end
+    // Next-state and output logic (Combinational logic)
+    always @(xin or ps) begin
+        case (ps)
+            s0: begin
+                zout = 0;
+                if (xin)
+                    ns = s1;
+                else
+                    ns = s0;
+            end
 
-s4 :
-if (xin)
-begin
-ns=s1;
-zout=1;
-end
-else
-begin  
-ns=s0;
-zout=1;
-end
-endcase
-end
-endmodule 
+            s1: begin
+                zout = 0;
+                if (xin)
+                    ns = s1;
+                else
+                    ns = s2;
+            end
+
+            s2: begin
+                zout = 0;
+                if (xin)
+                    ns = s3;
+                else
+                    ns = s0;
+            end
+
+            s3: begin
+                zout = 0;
+                if (xin)
+                    ns = s4;
+                else
+                    ns = s2;
+            end
+
+            s4: begin
+                zout = 1;
+                if (xin)
+                    ns = s1;
+                else
+                    ns = s2; // Fixed: '1011' + '0' gives '10', which corresponds to state s2
+            end
+
+            default: begin
+                ns = s0;
+                zout = 0;
+            end
+        endcase
+    end
+
+endmodule
 ```
 
 # Test bench
